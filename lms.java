@@ -1,10 +1,10 @@
-import Library.Library;
+import library.Library;
 import java.util.Scanner;
 
 class lms{
     public static void main(String args[]){
         System.out.println("****WELCOME TO THE LIBRARY****");
-        
+
         Scanner scanner = new Scanner(System.in);
         Library library = new Library();
 
@@ -24,7 +24,14 @@ class lms{
             int userInput = scanner.nextInt();
 
             switch (userInput){
-                case 1 -> library.enter();
+                case 1 -> {
+                    System.out.println("Enter your details: \n");
+                    scanner.nextLine();
+
+                    String name = scanner.nextLine();
+                    int rollno = scanner.nextInt();
+                    library.enter(name, rollno);
+                }
                 case 2 -> library.issueBook();
                 case 3 -> library.renewBook();
                 case 4 -> library.returnBook();
@@ -35,7 +42,7 @@ class lms{
                 case 9 -> library.generateUsageReport();
                 case 10 -> library.checkout();
                 default -> System.out.println("Enter a valid choice!");
-                
+
             }
         }
     }
