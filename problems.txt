@@ -1,3 +1,6 @@
-# gson jar downloaded but required special command to run
+# 1 gson jar downloaded but required special command to run
 #-> javac -cp "lib/gson-2.11.0.jar;." lms.java library/*.java db/*.java
 #-> java -cp "lib/gson-2.11.0.jar;" lms
+
+
+# 2 data storage (file system, inefficient) (copying of complete students.txt file on updation)

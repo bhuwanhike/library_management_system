@@ -3,8 +3,14 @@ import java.io.File;
 import java.io.IOException;
 import com.google.gson.Gson;
 import java.io.FileWriter;
+import java.io.FileReader;
 import java.util.UUID;
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+
 
  class Student{
      private int rollno;
@@ -21,7 +27,12 @@ import java.io.BufferedReader;
          this.checkout = checkout;
      }
 
-
+    public String getId(){
+        return id;
+    }
+    public void setId(){
+        this.id = id;
+    }
     public String getName(){
         return name;
     }
@@ -48,6 +59,34 @@ import java.io.BufferedReader;
     }
 }
 
+ class Book{
+     private String bookId;
+     private String bookTitle;
+     private String bookAuthor;
+     private String description;
+
+     public Book(String bookId, String bookTitle, String bookAuthor, String description){
+         this.bookId = bookId;
+         this.bookTitle = bookTitle;
+         this.bookAuthor = bookAuthor;
+         this.description = description;
+     }
+
+     public String getBookId(){
+         return bookId;
+     }
+     public String getBookTitle(){
+         return bookTitle;
+     }
+     public String getBookAuthor(){
+         return bookAuthor;
+     }
+     public String getDescription(){
+         return description;
+     }
+ }
+
+
 public class DB{
     Gson gson = new Gson();
 
@@ -70,15 +109,16 @@ public class DB{
             System.out.println("Can't connect to database at the moment.");
         }
 
- return obj;
+        return obj;
 
     }
+
     public Student checkDB(int rollno){
         File file = connectToDB();
 
         try(BufferedReader reader = new BufferedReader(new FileReader("db/students.txt")) ){
             String line;
-            while((line = read.readLine()) != null){
+            while((line = reader.readLine()) != null){
                 if(line.trim().isEmpty()) continue;
 
                 Student student = gson.fromJson(line, Student.class);
@@ -100,10 +140,12 @@ public class DB{
 
     public void registerStudent(String name, int rollno){
         Student userExists = checkDB(rollno);
-        if(!userExists){
-            String id = UUID.randomUUID().toString().replace("-", "").substring(0,8);
-            Student student = new Student(id, name, rollno, true, false);
-            String studentJson = gson.toJson(student);
+        String id = UUID.randomUUID().toString().replace("-", "").substring(0,8);
+
+        if(userExists==null){
+            Student studentData = new Student(id, name, rollno, true, false);
+
+            String studentJson = gson.toJson(studentData);
 
             try (FileWriter writer
                         = new FileWriter("db/students.txt", true)) {
@@ -120,11 +162,89 @@ public class DB{
 
         }
         else{
+            Student studentData = new Student(userExists.getId(), name, rollno, true, false);
+            updateStudent(rollno, userExists);
+        }
 
+    }
+
+    public void updateStudent(int rollno, Student updatedData) {
+        Path originalPath = Path.of("db/students.txt");
+        Path tempPath = Path.of("db/students_tmp.txt");
+
+        try (BufferedReader reader = Files.newBufferedReader(originalPath);
+             BufferedWriter writer = Files.newBufferedWriter(tempPath)) {
+
+            String line;
+            while ((line = reader.readLine()) != null) {
+                Student student = gson.fromJson(line, Student.class);
+
+                if (student.getRollno() == rollno) {
+                    writer.write(gson.toJson(updatedData));
+                } else {
+                    writer.write(line);
+                }
+                writer.newLine();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        try {
+            Files.move(tempPath, originalPath, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void exitLibrary(int rollno){
+        Student userExists = checkDB(rollno);
+        if(userExists.getCheckout()){
+            System.out.println("Student already checked out!");
+        }
+        else{
+            Student updatedData = new Student(userExists.getId(), userExists.getName(), rollno, false, true);
+
+            updateStudent(rollno, updatedData);
+            System.out.println("Checkout success!");
+        }
+
+    }
+
+    public void showBooks(){
+
+        try(BufferedReader reader = new BufferedReader(new FileReader("db/books.txt")) ){
+            System.out.println("Available books:");
+            String line;
+            int i = 1;
+            while((line = reader.readLine()) != null){
+                if(line.trim().isEmpty()) continue;
+
+                Book book = gson.fromJson(line, Book.class);
+
+                System.out.print(i+". ");
+                System.out.println("Book id: " + book.getBookId());
+                System.out.println("Title: " + book.getBookTitle());
+                System.out.println("Author: " + book.getBookAuthor());
+                System.out.println("Description: " + book.getDescription());
+                System.out.println();
+
+                i++;
+
+            }
+        }
+        catch(IOException e){
+            System.out.println("Books file not found!");
+            e.printStackTrace();
         }
 
 
+
+
     }
+
+
+
 
 
 }

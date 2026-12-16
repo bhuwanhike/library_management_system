@@ -17,7 +17,7 @@ class lms{
             System.out.println("5->Manage subscription");
             System.out.println("6->View account");
             System.out.println("7->Pay fine");
-            System.out.println("8->Search for book");
+            System.out.println("8->View books");
             System.out.println("9->Generate usage report");
             System.out.println("10->Checkout");
 
@@ -38,12 +38,19 @@ class lms{
                 case 5 -> library.manageSubscription();
                 case 6 -> library.viewAccount();
                 case 7 -> library.payFine();
-                case 8 -> library.searchForBook();
+                case 8 -> library.viewBooks();
                 case 9 -> library.generateUsageReport();
-                case 10 -> library.checkout();
+                case 10 -> {
+                    System.out.println("Enter your roll no.: \n");
+                    scanner.nextLine();
+                    int rollno = scanner.nextInt();
+                    library.checkout(rollno);
+                }
+
                 default -> System.out.println("Enter a valid choice!");
 
             }
+            if(userInput==10) break;
         }
     }
 }
